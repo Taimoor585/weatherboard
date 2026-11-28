@@ -2,7 +2,6 @@ import React, { useRef, useState } from 'react';
 import { fmtHour } from '../lib/format';
 import type { HourPoint } from '../lib/types';
 import { temp, type Units } from '../lib/units';
-import { AnimatedNumber } from './AnimatedNumber';
 import { WeatherIcon } from './WeatherIcon';
 
 interface Props {
@@ -186,9 +185,7 @@ export const HourlyForecast: React.FC<Props> = ({ hourly, utcOffsetSec, units, d
                 <div key={hour.time} className={`hourly-tile ${isNow ? 'is-current-hour' : ''}`}>
                   <span className="hourly-time">{timeStr}</span>
                   <WeatherIcon condition={hour.condition} isDay={hour.isDay} size={40} still={false} />
-                  <span className="hourly-temp">
-                    <AnimatedNumber value={t} duration={400} />°
-                  </span>
+                  <span className="hourly-temp">{t}°</span>
                   <div className="hourly-pop">
                     {hour.pop > 10 ? (
                       <>

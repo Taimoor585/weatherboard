@@ -2,7 +2,6 @@ import React from 'react';
 import { fmtDay, fmtDayDate } from '../lib/format';
 import type { DayPoint } from '../lib/types';
 import { temp, type Units } from '../lib/units';
-import { AnimatedNumber } from './AnimatedNumber';
 import { WeatherIcon } from './WeatherIcon';
 
 interface Props {
@@ -99,11 +98,11 @@ export const DailyForecast: React.FC<Props> = ({
 
               <div className="daily-minmax">
                 <span className="daily-lo" title={`Low: ${minT}°`}>
-                  <AnimatedNumber value={minT} />°
+                  {minT}°
                 </span>
                 <span className="daily-divider">/</span>
                 <span className="daily-hi" title={`High: ${maxT}°`}>
-                  <AnimatedNumber value={maxT} />°
+                  {maxT}°
                 </span>
               </div>
             </div>

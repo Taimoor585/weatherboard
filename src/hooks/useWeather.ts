@@ -56,14 +56,14 @@ export function useWeather(city: City | null, online: boolean) {
             refreshing: true, // background silent revalidation
           });
         } else {
-          // Cold switch: immediately clear old city data so user gets instant loading feedback!
-          setState({
+          // Keep existing layout mounted while loading new city to prevent jarring page-height collapse
+          setState((s) => ({
             status: 'loading',
-            data: null,
+            data: s.data,
             error: null,
             fromCache: false,
-            refreshing: false,
-          });
+            refreshing: true,
+          }));
         }
       } else {
         setState((s) => ({ ...s, refreshing: true, error: null }));

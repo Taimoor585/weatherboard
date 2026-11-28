@@ -24,6 +24,10 @@ interface OMResponse {
     visibility?: number;
     dew_point_2m?: number;
     uv_index?: number;
+    precipitation?: number;
+    rain?: number;
+    showers?: number;
+    snowfall?: number;
   };
   hourly: {
     time: number[];
@@ -49,7 +53,7 @@ async function openMeteo(city: City, signal?: AbortSignal): Promise<WeatherData>
     latitude: String(city.lat),
     longitude: String(city.lon),
     current:
-      'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,dew_point_2m,uv_index',
+      'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,dew_point_2m,uv_index,precipitation,rain,showers,snowfall',
     hourly: 'temperature_2m,weather_code,precipitation_probability,is_day',
     daily: 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,uv_index_max',
     timezone: 'auto',
@@ -98,7 +102,25 @@ async function openMeteo(city: City, signal?: AbortSignal): Promise<WeatherData>
       uvMax: d.daily.uv_index_max[i] ?? undefined,
     };
   });
-  const w = fromWmo(c.weather_code);
+  let w = fromWmo(c.weather_code);
+  const nowHourW = d.hourly.weather_code[startIdx] != null ? fromWmo(d.hourly.weather_code[startIdx]) : null;
+
+  // 1. Reconcile physical real-time precipitation sensors (snowfall / rain / showers)
+  if ((c.snowfall ?? 0) > 0 || ((c.precipitation ?? 0) > 0 && c.temperature_2m <= 0.5)) {
+    if (w.condition !== 'snow') {
+      w = { condition: 'snow', description: (c.snowfall ?? 0) >= 0.5 ? 'Heavy snow' : 'Snow' };
+    }
+  } else if (((c.rain ?? 0) > 0 || (c.showers ?? 0) > 0 || (c.precipitation ?? 0) > 0) && SEVERITY[w.condition] < SEVERITY.drizzle) {
+    w = { condition: 'rain', description: (c.precipitation ?? 0) >= 4 ? 'Heavy rain' : 'Rain' };
+  }
+
+  // 2. Synchronize with the current "Now" hour slot so if "Now" shows snow/rain/storm, current & background match
+  if (nowHourW && SEVERITY[w.condition] <= SEVERITY.cloudy && SEVERITY[nowHourW.condition] >= SEVERITY.drizzle) {
+    w = nowHourW;
+  }
+  if (hourly.length > 0 && SEVERITY[w.condition] >= SEVERITY.drizzle && SEVERITY[hourly[0].condition] < SEVERITY[w.condition]) {
+    hourly[0] = { ...hourly[0], condition: w.condition };
+  }
   return {
     city,
     source: 'Open-Meteo',

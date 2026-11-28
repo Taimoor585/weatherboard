@@ -93,15 +93,15 @@ export const App: React.FC = () => {
     setSelectedDayIndex(0);
     setSwitchingCity(true);
 
-    // Realistic, premium 260ms transition so city changes feel authentic & deliberate
+    // Smooth 180ms cross-fade transition without unmounting the dashboard layout
     setTimeout(() => {
       setCity(newCity);
       storage.set(KEYS.lastCity, newCity);
       void idbSet('lastCity', newCity);
       setTimeout(() => {
         setSwitchingCity(false);
-      }, 60);
-    }, 260);
+      }, 50);
+    }, 180);
   };
 
   const handleToggleFavourite = (targetCity: City) => {
@@ -207,7 +207,7 @@ export const App: React.FC = () => {
 
           {/* Weather Dashboard Core Display */}
           {!initialLoading && data && (
-            <div className={`dashboard-fullscreen-layout ${switchingCity ? 'is-switching' : ''}`}>
+            <div className={`dashboard-fullscreen-layout ${switchingCity || status === 'loading' ? 'is-switching' : ''}`}>
               {/* TOP ROW: Hero Current Weather & 5-Day Forecast side-by-side */}
               <div className="layout-top-split">
                 <CurrentWeatherCard

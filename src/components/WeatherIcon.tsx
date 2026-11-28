@@ -32,6 +32,8 @@ export function WeatherIcon({ condition, isDay = true, size = 64, className = ''
   const sunOrigin = condition === 'partly' ? undefined : undefined;
   const cloudTransform = precip ? 'translate(0 -7)' : condition === 'partly' ? 'translate(3 3)' : condition === 'fog' ? 'translate(0 -6)' : undefined;
 
+  const useShadowFilter = size >= 56;
+
   return (
     <svg
       viewBox="0 0 64 64"
@@ -52,8 +54,9 @@ export function WeatherIcon({ condition, isDay = true, size = 64, className = ''
           <stop offset="100%" stopColor="#ffcf73" stopOpacity="0" />
         </radialGradient>
         <linearGradient id={id('moon')} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#f4f6ff" />
-          <stop offset="100%" stopColor="#b9c6f4" />
+          <stop offset="0%" stopColor="#eef3ff" />
+          <stop offset="45%" stopColor="#a7befa" />
+          <stop offset="100%" stopColor="#6987e3" />
         </linearGradient>
         <linearGradient id={id('cloud-soft')} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#ffffff" />
@@ -83,9 +86,11 @@ export function WeatherIcon({ condition, isDay = true, size = 64, className = ''
           <rect width="64" height="64" fill="#fff" />
           <circle cx="40" cy="23" r="11" fill="#000" />
         </mask>
-        <filter id={id('shadow')} x="-20%" y="-20%" width="140%" height="160%">
-          <feDropShadow dx="0" dy="2.5" stdDeviation="2.2" floodColor="#2a3d66" floodOpacity="0.18" />
-        </filter>
+        {useShadowFilter && (
+          <filter id={id('shadow')} x="-20%" y="-20%" width="140%" height="160%">
+            <feDropShadow dx="0" dy="2.5" stdDeviation="2.2" floodColor="#2a3d66" floodOpacity="0.18" />
+          </filter>
+        )}
       </defs>
 
       {showSun && (
@@ -112,11 +117,19 @@ export function WeatherIcon({ condition, isDay = true, size = 64, className = ''
 
       {showMoon && (
         <g transform={condition === 'partly' ? 'translate(-8 -9) scale(0.8)' : undefined}>
-          <circle cx="32" cy="32" r="22" fill="#9fb3ff" opacity="0.12" className="wi-glow" />
-          <circle cx="32" cy="30" r="14" fill={`url(#${id('moon')})`} mask={`url(#${id('crescent')})`} className="wi-moon" />
-          <circle className="wi-star" cx="48" cy="38" r="1.3" fill="#fff" />
-          <circle className="wi-star wi-star--2" cx="14" cy="18" r="1" fill="#fff" />
-          <circle className="wi-star wi-star--3" cx="50" cy="14" r="0.9" fill="#fff" />
+          <circle cx="32" cy="32" r="22" fill="#6b8cf5" opacity="0.16" className="wi-glow" />
+          <circle
+            cx="32"
+            cy="30"
+            r="14"
+            fill={`url(#${id('moon')})`}
+            mask={`url(#${id('crescent')})`}
+            filter={useShadowFilter ? `url(#${id('shadow')})` : undefined}
+            className="wi-moon"
+          />
+          <circle className="wi-star" cx="48" cy="38" r="1.4" fill="#f6b94d" />
+          <circle className="wi-star wi-star--2" cx="14" cy="18" r="1.15" fill="#7c9df7" />
+          <circle className="wi-star wi-star--3" cx="50" cy="14" r="1.05" fill="#f6b94d" />
         </g>
       )}
 
@@ -125,7 +138,7 @@ export function WeatherIcon({ condition, isDay = true, size = 64, className = ''
           {condition === 'cloudy' && (
             <path d={CLOUD} transform="translate(9 -7) scale(0.72)" fill={`url(#${id('cloud-rain')})`} opacity="0.85" className="wi-cloud wi-cloud--back" />
           )}
-          <path d={CLOUD} fill={`url(#${id('cloud-' + cloudTone)})`} filter={`url(#${id('shadow')})`} className="wi-cloud" />
+          <path d={CLOUD} fill={`url(#${id('cloud-' + cloudTone)})`} filter={useShadowFilter ? `url(#${id('shadow')})` : undefined} className="wi-cloud" />
         </g>
       )}
 
